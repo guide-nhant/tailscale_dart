@@ -439,6 +439,7 @@ func startRuntimeWithDependenciesForTokenAndDeadline(requestToken uint64, hostna
 	}
 
 	setRawDiscoCompatibility()
+	disableLogUploads()
 	if runtimes.isAbandoned(candidate) {
 		return false, 0, fmt.Errorf("%w: preparation token %d", ErrStartupAbandoned, candidate.token)
 	}

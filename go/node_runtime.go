@@ -472,6 +472,7 @@ func Configure(stateRoot, keybayNamespace string, logLevel int32) (string, error
 	runtimes.mu.Lock()
 	defer runtimes.mu.Unlock()
 	setRawDiscoCompatibility()
+	disableLogUploads()
 	runtimes.configured = true
 	runtimes.stateRoot = resolved
 	runtimes.stateRootInfo = info
@@ -557,6 +558,13 @@ func setRawDiscoCompatibility() {
 	// alone would change the environment without updating magicsock's cached
 	// value. Use upstream's mutation path to keep both views consistent.
 	envknob.Setenv(rawDiscoEnv, "false")
+}
+
+// disableLogUploads keeps the node's diagnostic log on the device. By default
+// tsnet uploads it to log.tailscale.com, a server that a self-hosted control
+// plane does not replace and that the embedding app's users never agreed to.
+func disableLogUploads() {
+	envknob.SetNoLogsNoSupport()
 }
 
 func (c *runtimeController) reserve(token uint64, config runtimeConfig) (*nodeRuntime, *nodeRuntime, error) {
